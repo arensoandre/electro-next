@@ -117,19 +117,17 @@ export default function ContactPage() {
                 </ul>
               </div>
               
-              <div style={{ 
-                 height: '250px', 
-                 backgroundColor: '#E4E7ED', 
-                 display: 'flex', 
-                 alignItems: 'center', 
-                 justifyContent: 'center',
-                 borderRadius: '5px'
-               }}>
-                  <div style={{ textAlign: 'center', color: '#8D99AE' }}>
-                    <i className="fa fa-map" style={{ fontSize: '48px', marginBottom: '10px' }}></i>
-                    <p>Mapa de Localização</p>
-                  </div>
-               </div>
+              <div style={{ height: '250px', width: '100%', marginBottom: '20px' }}>
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.197586021727!2d-46.65654118502227!3d-23.561347684682855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59c8da0aa315%3A0xd59f9431f2c9776a!2sAv.+Paulista%2C+S%C3%A3o+Paulo+-+SP!5e0!3m2!1spt-BR!2sbr!4v1558622639832!5m2!1spt-BR!2sbr" 
+                  width="100%" 
+                  height="100%" 
+                  style={{ border: 0, borderRadius: '5px' }} 
+                  allowFullScreen="" 
+                  loading="lazy" 
+                  referrerPolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
             </div>
           </div>
         </div>

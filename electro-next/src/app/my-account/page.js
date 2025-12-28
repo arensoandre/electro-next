@@ -8,10 +8,12 @@ import Footer from '@/components/Footer';
 import Breadcrumb from '@/components/Breadcrumb';
 import Newsletter from '@/components/Newsletter';
 import { useAuth } from '@/context/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function MyAccountPage() {
   const [activeTab, setActiveTab] = useState('orders');
   const { user, orders } = useAuth();
+  const { formatPrice } = useCurrency();
 
   const renderContent = () => {
     switch (activeTab) {
@@ -56,7 +58,7 @@ export default function MyAccountPage() {
                           </span>
                         </td>
                         <td>{order.items}</td>
-                        <td>R$ {order.total.toFixed(2)}</td>
+                        <td>{formatPrice(order.total)}</td>
                         <td><a href="#" style={{ fontSize: '12px', textDecoration: 'underline' }}>Ver Detalhes</a></td>
                       </tr>
                     ))}

@@ -16,6 +16,7 @@ export default function Navigation() {
             <li><Link href="/store?category=Smartphones">Smartphones</Link></li>
             <li><Link href="/store?category=Câmeras">Câmeras</Link></li>
             <li><Link href="/store?category=Acessórios">Acessórios</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
           </ul>
           {/* /NAV */}
         </div>

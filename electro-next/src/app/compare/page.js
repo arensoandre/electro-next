@@ -5,10 +5,12 @@ import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import Breadcrumb from '@/components/Breadcrumb';
 import { useCart } from '@/context/CartContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import Link from 'next/link';
 
 export default function ComparePage() {
   const { compare, removeFromCompare, addToCart } = useCart();
+  const { formatPrice } = useCurrency();
 
   return (
     <>
@@ -49,8 +51,8 @@ export default function ComparePage() {
                         {compare.map(product => (
                           <td key={product.id}>
                             <h4 className="product-price">
-                              R$ {product.price.toFixed(2)}
-                              {product.oldPrice > product.price && <del className="product-old-price">R$ {product.oldPrice.toFixed(2)}</del>}
+                              {formatPrice(product.price)}
+                              {product.oldPrice > product.price && <del className="product-old-price">{formatPrice(product.oldPrice)}</del>}
                             </h4>
                           </td>
                         ))}

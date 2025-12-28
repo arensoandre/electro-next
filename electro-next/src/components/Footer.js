@@ -42,6 +42,7 @@ export default function Footer() {
                 <ul className="footer-links">
                   <li><Link href="/about">Sobre Nós</Link></li>
                   <li><Link href="/contact">Fale Conosco</Link></li>
+                  <li><Link href="/faq">Perguntas Frequentes</Link></li>
                   <li><Link href="/privacy">Política de Privacidade</Link></li>
                   <li><Link href="/orders-returns">Pedidos e Devoluções</Link></li>
                   <li><Link href="/terms">Termos e Condições</Link></li>

@@ -9,11 +9,13 @@ import Breadcrumb from '@/components/Breadcrumb';
 import Newsletter from '@/components/Newsletter';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Checkout() {
   const { cart, cartTotal, clearCart, removeFromCart, updateQty } = useCart();
   const { addOrder } = useAuth();
   const router = useRouter();
+  const { formatPrice } = useCurrency();
 
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
@@ -289,7 +291,7 @@ export default function Checkout() {
                         </div>
                         <span style={{ fontSize: '12px' }}>{item.name}</span>
                       </div>
-                      <div>R$ {(item.price * item.qty).toFixed(2)}</div>
+                      <div>{formatPrice(item.price * item.qty)}</div>
                     </div>
                   ))}
                   {cart.length === 0 && (
@@ -304,7 +306,7 @@ export default function Checkout() {
                 </div>
                 <div className="order-col">
                   <div><strong>TOTAL</strong></div>
-                  <div><strong className="order-total">R$ {cartTotal.toFixed(2)}</strong></div>
+                  <div><strong className="order-total">{formatPrice(cartTotal)}</strong></div>
                 </div>
               </div>
               <div className="payment-method">

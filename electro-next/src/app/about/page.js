@@ -38,16 +38,18 @@ export default function AboutPage() {
             <div className="col-md-6">
                <div style={{ 
                  height: '300px', 
-                 backgroundColor: '#E4E7ED', 
-                 display: 'flex', 
-                 alignItems: 'center', 
-                 justifyContent: 'center',
-                 borderRadius: '5px'
+                 borderRadius: '5px',
+                 overflow: 'hidden'
                }}>
-                  <div style={{ textAlign: 'center', color: '#8D99AE' }}>
-                    <i className="fa fa-building-o" style={{ fontSize: '64px', marginBottom: '15px' }}></i>
-                    <p>Imagem Institucional / Loja</p>
-                  </div>
+                  <img 
+                    src="/img/shop01.png" 
+                    alt="Electro Loja" 
+                    style={{ 
+                      width: '100%', 
+                      height: '100%', 
+                      objectFit: 'cover' 
+                    }} 
+                  />
                </div>
             </div>
           </div>

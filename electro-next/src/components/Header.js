@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import { useRouter } from 'next/navigation';
 
 export default function Header() {
@@ -11,6 +12,7 @@ export default function Header() {
   const [searchTerm, setSearchTerm] = useState('');
   const { cart, removeFromCart, cartTotal, cartCount, wishlistCount, compareCount } = useCart();
   const { user, logout } = useAuth();
+  const { currency, changeCurrency, availableCurrencies } = useCurrency();
   const router = useRouter();
 
   // Close dropdown when clicking outside
@@ -54,10 +56,28 @@ export default function Header() {
             <li><a href="#"><i className="fa fa-map-marker"></i> Rua Exemplo, 123 - São Paulo</a></li>
           </ul>
           <ul className="header-links pull-right">
-            <li><a href="#"><i className="fa fa-money"></i> BRL</a></li>
+            <li>
+              <select 
+                value={currency}
+                onChange={(e) => changeCurrency(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  outline: 'none',
+                  fontSize: '14px'
+                }}
+              >
+                {availableCurrencies.map(curr => (
+                  <option key={curr} value={curr}>{curr}</option>
+                ))}
+              </select>
+            </li>
             {user ? (
               <>
                 <li><Link href="/my-account"><i className="fa fa-user"></i> Olá, {user.name}</Link></li>
+                <li><Link href="/admin"><i className="fa fa-cog"></i> Admin</Link></li>
                 <li><a href="#" onClick={handleLogout}><i className="fa fa-sign-out"></i> Sair</a></li>
               </>
             ) : (
@@ -148,7 +168,7 @@ export default function Header() {
                             </div>
                             <div className="product-body">
                               <h3 className="product-name"><Link href={`/product/${item.id}`}>{item.name}</Link></h3>
-                              <h4 className="product-price"><span className="qty">{item.qty}x</span>R$ {item.price.toFixed(2)}</h4>
+                              <h4 className="product-price"><span className="qty">{item.qty}x</span>{currency.symbol}{(item.price * currency.rate).toFixed(2)}</h4>
                             </div>
                             <button className="delete" onClick={() => removeFromCart(item.id)}><i className="fa fa-close"></i></button>
                           </div>
@@ -157,7 +177,7 @@ export default function Header() {
                     </div>
                     <div className="cart-summary">
                       <small>{cartCount} Item(ns) selecionado(s)</small>
-                      <h5>SUBTOTAL: R$ {cartTotal.toFixed(2)}</h5>
+                      <h5>SUBTOTAL: {currency.symbol}{(cartTotal * currency.rate).toFixed(2)}</h5>
                     </div>
                     <div className="cart-btns">
                       <Link href="/cart" onClick={() => setIsCartOpen(false)}>Ver Carrinho</Link>

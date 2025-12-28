@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useReviews } from '@/context/ReviewsContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function ProductCard(props) {
   const { 
@@ -23,13 +25,17 @@ export default function ProductCard(props) {
       addToCompare,
       removeFromCompare
   } = useCart();
+  const { getProductRating, getProductReviews } = useReviews();
+  const { formatPrice } = useCurrency();
   
   const isInWishlist = wishlist.some(item => item.id === id);
   const isInCompare = compare.some(item => item.id === id);
+  const dynamicRating = getProductRating(id) || rating;
+  const reviewCount = getProductReviews(id).length;
 
   const renderStars = () => {
     return [...Array(5)].map((_, i) => (
-      <i key={i} className={i < rating ? "fa fa-star" : "fa fa-star-o"}></i>
+      <i key={i} className={i < Math.round(dynamicRating) ? "fa fa-star" : "fa fa-star-o"}></i>
     ));
   };
 
@@ -66,8 +72,8 @@ export default function ProductCard(props) {
         <p className="product-category">{category}</p>
         <h3 className="product-name"><Link href={`/product/${id}`}>{name}</Link></h3>
         <h4 className="product-price">
-          R$ {price.toFixed(2)} 
-          {oldPrice > price && <del className="product-old-price">R$ {oldPrice.toFixed(2)}</del>}
+          {formatPrice(price)} 
+          {oldPrice > price && <del className="product-old-price">{formatPrice(oldPrice)}</del>}
         </h4>
         <div className="product-rating">
           {renderStars()}

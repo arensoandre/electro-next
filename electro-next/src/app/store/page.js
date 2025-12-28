@@ -63,11 +63,26 @@ function StoreContent() {
       return selectedCategories.includes(product.category);
     }
 
-    // 3. Price Filter (Optional - kept basic implementation)
-    // if (product.price < priceRange.min || product.price > priceRange.max) return false;
+    // 3. Price Filter
+    if (product.price < priceRange.min || product.price > priceRange.max) return false;
 
     return true;
   });
+
+  const handlePriceChange = (e, type) => {
+    const val = parseInt(e.target.value) || 0;
+    setPriceRange(prev => ({
+      ...prev,
+      [type]: val
+    }));
+  };
+
+  const updatePrice = (type, change) => {
+    setPriceRange(prev => ({
+      ...prev,
+      [type]: Math.max(0, prev[type] + change)
+    }));
+  };
 
   // Calculate counts
   const getCategoryCount = (catName) => {
@@ -120,17 +135,36 @@ function StoreContent() {
               <div className="aside">
                 <h3 className="aside-title">Preço</h3>
                 <div className="price-filter">
-                  <div id="price-slider"></div>
+                  <div style={{ marginBottom: '15px' }}>
+                    <input 
+                      type="range" 
+                      min="0" 
+                      max="5000" 
+                      value={priceRange.max} 
+                      onChange={(e) => handlePriceChange(e, 'max')}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
                   <div className="input-number price-min">
-                    <input id="price-min" type="number" value={priceRange.min} readOnly />
-                    <span className="qty-up">+</span>
-                    <span className="qty-down">-</span>
+                    <input 
+                      id="price-min" 
+                      type="number" 
+                      value={priceRange.min} 
+                      onChange={(e) => handlePriceChange(e, 'min')}
+                    />
+                    <span className="qty-up" onClick={() => updatePrice('min', 10)}>+</span>
+                    <span className="qty-down" onClick={() => updatePrice('min', -10)}>-</span>
                   </div>
                   <span>-</span>
                   <div className="input-number price-max">
-                    <input id="price-max" type="number" value={priceRange.max} readOnly />
-                    <span className="qty-up">+</span>
-                    <span className="qty-down">-</span>
+                    <input 
+                      id="price-max" 
+                      type="number" 
+                      value={priceRange.max} 
+                      onChange={(e) => handlePriceChange(e, 'max')}
+                    />
+                    <span className="qty-up" onClick={() => updatePrice('max', 10)}>+</span>
+                    <span className="qty-down" onClick={() => updatePrice('max', -10)}>-</span>
                   </div>
                 </div>
               </div>

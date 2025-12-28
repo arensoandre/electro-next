@@ -11,6 +11,9 @@ import Newsletter from '@/components/Newsletter';
 import Link from 'next/link';
 import { products } from '@/data/products';
 import { useCart } from '@/context/CartContext';
+import { useReviews } from '@/context/ReviewsContext';
+import { useAuth } from '@/context/AuthContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function ProductDetails() {
   const params = useParams();
@@ -20,7 +23,11 @@ export default function ProductDetails() {
   const [activeTab, setActiveTab] = useState('tab1');
   const [zoomOrigin, setZoomOrigin] = useState('center center');
   const [isZoomed, setIsZoomed] = useState(false);
+  const [showReviewForm, setShowReviewForm] = useState(false);
   const { addToCart, wishlist, addToWishlist, removeFromWishlist, compare, addToCompare, removeFromCompare } = useCart();
+  const { getProductReviews, getProductRating, getProductRatingCounts, addReview, markHelpful, deleteReview } = useReviews();
+  const { user } = useAuth();
+  const { formatPrice } = useCurrency();
   
   // Find product by ID from params
   const productData = products.find(p => p.id === parseInt(params.id));
@@ -154,25 +161,25 @@ export default function ProductDetails() {
                 
                 <div className="product-rating" style={{ marginBottom: '15px' }}>
                    {[...Array(5)].map((_, i) => (
-                      <i key={i} className={i < productData.rating ? "fa fa-star" : "fa fa-star-o"} style={{ color: '#D10024' }}></i>
+                      <i key={i} className={i < Math.round(getProductRating(productData.id)) ? "fa fa-star" : "fa fa-star-o"} style={{ color: '#D10024' }}></i>
                    ))}
-                   <span style={{ marginLeft: '10px', color: '#8D99AE', fontSize: '12px' }}>10 Avaliações</span>
+                   <span style={{ marginLeft: '10px', color: '#8D99AE', fontSize: '12px' }}>{getProductReviews(productData.id).length} Avaliações</span>
                 </div>
 
                 {/* Price Section */}
                 <div className="price-box" style={{ marginBottom: '20px' }}>
                   {productData.oldPrice > productData.price && (
-                    <del className="product-old-price" style={{ color: '#999', fontSize: '14px' }}>R$ {productData.oldPrice.toFixed(2)}</del>
+                    <del className="product-old-price" style={{ color: '#999', fontSize: '14px' }}>{formatPrice(productData.oldPrice)}</del>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <h3 className="product-price" style={{ fontSize: '32px', margin: '0', fontWeight: '300' }}>R$ {productData.price.toFixed(2)}</h3>
+                    <h3 className="product-price" style={{ fontSize: '32px', margin: '0', fontWeight: '300' }}>{formatPrice(productData.price)}</h3>
                     {productData.oldPrice > productData.price && (
                       <span className="discount-tag" style={{ color: '#00a650', fontSize: '16px', fontWeight: '500' }}>
                         {Math.round(((productData.oldPrice - productData.price) / productData.oldPrice) * 100)}% OFF
                       </span>
                     )}
                   </div>
-                  <p style={{ marginTop: '5px', fontSize: '14px', color: '#00a650' }}>em 10x R$ {(productData.price / 10).toFixed(2)} sem juros</p>
+                  <p style={{ marginTop: '5px', fontSize: '14px', color: '#00a650' }}>em 10x {formatPrice(productData.price / 10)} sem juros</p>
                   <a href="#" style={{ fontSize: '12px', color: '#3483fa' }}>Ver os meios de pagamento</a>
                 </div>
 
@@ -241,7 +248,7 @@ export default function ProductDetails() {
                 <ul className="tab-nav">
                   <li className={activeTab === 'tab1' ? 'active' : ''}><a onClick={(e) => { e.preventDefault(); setActiveTab('tab1'); }} href="#tab1">Descrição</a></li>
                   <li className={activeTab === 'tab2' ? 'active' : ''}><a onClick={(e) => { e.preventDefault(); setActiveTab('tab2'); }} href="#tab2">Detalhes</a></li>
-                  <li className={activeTab === 'tab3' ? 'active' : ''}><a onClick={(e) => { e.preventDefault(); setActiveTab('tab3'); }} href="#tab3">Avaliações (3)</a></li>
+                  <li className={activeTab === 'tab3' ? 'active' : ''}><a onClick={(e) => { e.preventDefault(); setActiveTab('tab3'); }} href="#tab3">Avaliações ({getProductReviews(productData.id).length})</a></li>
                 </ul>
                 {/* /product tab nav */}
 
@@ -274,81 +281,32 @@ export default function ProductDetails() {
                       <div className="col-md-3">
                         <div id="rating">
                           <div className="rating-avg">
-                            <span>4.5</span>
+                            <span>{getProductRating(productData.id)}</span>
                             <div className="rating-stars">
-                              <i className="fa fa-star"></i>
-                              <i className="fa fa-star"></i>
-                              <i className="fa fa-star"></i>
-                              <i className="fa fa-star"></i>
-                              <i className="fa fa-star-o"></i>
+                              {[...Array(5)].map((_, i) => (
+                                <i key={i} className={i < Math.round(getProductRating(productData.id)) ? "fa fa-star" : "fa fa-star-o"}></i>
+                              ))}
                             </div>
                           </div>
                           <ul className="rating">
-                            <li>
-                              <div className="rating-stars">
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                              </div>
-                              <div className="rating-progress">
-                                <div style={{width: '80%'}}></div>
-                              </div>
-                              <span className="sum">3</span>
-                            </li>
-                            <li>
-                              <div className="rating-stars">
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star-o"></i>
-                              </div>
-                              <div className="rating-progress">
-                                <div style={{width: '60%'}}></div>
-                              </div>
-                              <span className="sum">2</span>
-                            </li>
-                            <li>
-                              <div className="rating-stars">
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                              </div>
-                              <div className="rating-progress">
-                                <div></div>
-                              </div>
-                              <span className="sum">0</span>
-                            </li>
-                            <li>
-                              <div className="rating-stars">
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                              </div>
-                              <div className="rating-progress">
-                                <div></div>
-                              </div>
-                              <span className="sum">0</span>
-                            </li>
-                            <li>
-                              <div className="rating-stars">
-                                <i className="fa fa-star"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                                <i className="fa fa-star-o"></i>
-                              </div>
-                              <div className="rating-progress">
-                                <div></div>
-                              </div>
-                              <span className="sum">0</span>
-                            </li>
+                            {[5, 4, 3, 2, 1].map(star => {
+                              const counts = getProductRatingCounts(productData.id);
+                              const total = getProductReviews(productData.id).length;
+                              const percentage = total > 0 ? (counts[star] / total) * 100 : 0;
+                              return (
+                                <li key={star}>
+                                  <div className="rating-stars">
+                                    {[...Array(5)].map((_, i) => (
+                                      <i key={i} className={i < star ? "fa fa-star" : "fa fa-star-o"}></i>
+                                    ))}
+                                  </div>
+                                  <div className="rating-progress">
+                                    <div style={{width: `${percentage}%`}}></div>
+                                  </div>
+                                  <span className="sum">{counts[star]}</span>
+                                </li>
+                              );
+                            })}
                           </ul>
                         </div>
                       </div>
@@ -358,61 +316,38 @@ export default function ProductDetails() {
                       <div className="col-md-6">
                         <div id="reviews">
                           <ul className="reviews">
-                            <li>
-                              <div className="review-heading">
-                                <h5 className="name">John</h5>
-                                <p className="date">27 DEC 2018, 8:0 PM</p>
-                                <div className="review-rating">
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star-o empty"></i>
-                                </div>
-                              </div>
-                              <div className="review-body">
-                                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</p>
-                              </div>
-                            </li>
-                            <li>
-                              <div className="review-heading">
-                                <h5 className="name">John</h5>
-                                <p className="date">27 DEC 2018, 8:0 PM</p>
-                                <div className="review-rating">
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star-o empty"></i>
-                                </div>
-                              </div>
-                              <div className="review-body">
-                                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</p>
-                              </div>
-                            </li>
-                            <li>
-                              <div className="review-heading">
-                                <h5 className="name">John</h5>
-                                <p className="date">27 DEC 2018, 8:0 PM</p>
-                                <div className="review-rating">
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star"></i>
-                                  <i className="fa fa-star-o empty"></i>
-                                </div>
-                              </div>
-                              <div className="review-body">
-                                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua</p>
-                              </div>
-                            </li>
-                          </ul>
-                          <ul className="reviews-pagination">
-                            <li className="active">1</li>
-                            <li><a href="#">2</a></li>
-                            <li><a href="#">3</a></li>
-                            <li><a href="#">4</a></li>
-                            <li><a href="#"><i className="fa fa-angle-right"></i></a></li>
+                            {getProductReviews(productData.id).length > 0 ? (
+                              getProductReviews(productData.id).map(review => (
+                                <li key={review.id}>
+                                  <div className="review-heading">
+                                    <h5 className="name">{review.userName}</h5>
+                                    <p className="date">{review.date}</p>
+                                    <div className="review-rating">
+                                      {[...Array(5)].map((_, i) => (
+                                        <i key={i} className={i < review.rating ? "fa fa-star" : "fa fa-star-o empty"}></i>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="review-body">
+                                    <p>{review.comment}</p>
+                                  </div>
+                                  <div style={{ marginTop: '10px', fontSize: '12px' }}>
+                                    <button onClick={() => markHelpful(review.id)} style={{ border: 'none', background: 'none', color: '#3483fa', cursor: 'pointer', marginRight: '15px' }}>
+                                      👍 Útil ({review.helpful})
+                                    </button>
+                                    {user && user.name === review.userName && (
+                                      <button onClick={() => deleteReview(review.id)} style={{ border: 'none', background: 'none', color: '#D10024', cursor: 'pointer' }}>
+                                        🗑️ Excluir
+                                      </button>
+                                    )}
+                                  </div>
+                                </li>
+                              ))
+                            ) : (
+                              <li style={{ padding: '20px', textAlign: 'center' }}>
+                                <p>Seja o primeiro a avaliar este produto!</p>
+                              </li>
+                            )}
                           </ul>
                         </div>
                       </div>
@@ -421,22 +356,49 @@ export default function ProductDetails() {
                       {/* Review Form */}
                       <div className="col-md-3">
                         <div id="review-form">
-                          <form className="review-form">
-                            <input className="input" type="text" placeholder="Seu Nome" />
-                            <input className="input" type="email" placeholder="Seu Email" />
-                            <textarea className="input" placeholder="Sua Avaliação"></textarea>
-                            <div className="input-rating">
-                              <span>Sua Nota: </span>
-                              <div className="stars">
-                                <input id="star5" name="rating" value="5" type="radio" /><label htmlFor="star5"></label>
-                                <input id="star4" name="rating" value="4" type="radio" /><label htmlFor="star4"></label>
-                                <input id="star3" name="rating" value="3" type="radio" /><label htmlFor="star3"></label>
-                                <input id="star2" name="rating" value="2" type="radio" /><label htmlFor="star2"></label>
-                                <input id="star1" name="rating" value="1" type="radio" /><label htmlFor="star1"></label>
-                              </div>
+                          {user ? (
+                            showReviewForm ? (
+                              <form className="review-form" onSubmit={(e) => {
+                                e.preventDefault();
+                                const formData = new FormData(e.target);
+                                const comment = formData.get('comment');
+                                const rating = parseInt(formData.get('rating'));
+                                if (comment && rating) {
+                                  addReview({
+                                    productId: productData.id,
+                                    userName: user.name,
+                                    rating,
+                                    comment
+                                  });
+                                  setShowReviewForm(false);
+                                  e.target.reset();
+                                }
+                              }}>
+                                <input className="input" type="text" value={user.name} disabled />
+                                <textarea className="input" name="comment" placeholder="Sua Avaliação" required></textarea>
+                                <div className="input-rating">
+                                  <span>Sua Nota: </span>
+                                  <div className="stars">
+                                    {[5, 4, 3, 2, 1].map(star => (
+                                      <span key={star}>
+                                        <input id={`star${star}`} name="rating" value={star} type="radio" required />
+                                        <label htmlFor={`star${star}`} onClick={() => document.getElementById(`star${star}`).checked = true}></label>
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                                <button type="submit" className="primary-btn">ENVIAR</button>
+                                <button type="button" className="secondary-btn" onClick={() => setShowReviewForm(false)} style={{ marginTop: '10px', marginLeft: '10px' }}>Cancelar</button>
+                              </form>
+                            ) : (
+                              <button className="primary-btn" onClick={() => setShowReviewForm(true)} style={{ width: '100%' }}>Escrever Avaliação</button>
+                            )
+                          ) : (
+                            <div style={{ textAlign: 'center', padding: '20px' }}>
+                              <p>Faça login para avaliar este produto</p>
+                              <Link href="/login" className="primary-btn" style={{ display: 'block', textDecoration: 'none', padding: '10px', textAlign: 'center' }}>Entrar</Link>
                             </div>
-                            <button className="primary-btn">ENVIAR</button>
-                          </form>
+                          )}
                         </div>
                       </div>
                       {/* /Review Form */}

@@ -7,9 +7,11 @@ import Breadcrumb from '@/components/Breadcrumb';
 import Newsletter from '@/components/Newsletter';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function CartPage() {
   const { cart, cartTotal, removeFromCart, updateQty } = useCart();
+  const { formatPrice } = useCurrency();
 
   return (
     <>
@@ -63,11 +65,11 @@ export default function CartPage() {
                               
                               <div style={{ textAlign: 'right', minWidth: '100px' }}>
                                 <h4 className="product-price" style={{ color: '#333', fontSize: '18px', fontWeight: 'bold', display: 'block', marginBottom: '0' }}>
-                                    R$ {item.price.toFixed(2)}
+                                    {formatPrice(item.price)}
                                 </h4>
                                 {item.oldPrice > item.price && (
                                     <div style={{ color: '#565959', textDecoration: 'line-through', fontSize: '12px' }}>
-                                        R$ {item.oldPrice.toFixed(2)}
+                                        {formatPrice(item.oldPrice)}
                                     </div>
                                 )}
                               </div>
@@ -118,7 +120,7 @@ export default function CartPage() {
                     ))}
                     
                      <div style={{ textAlign: 'right', marginTop: '20px', fontSize: '18px' }}>
-                        Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens): <strong style={{ fontWeight: 'bold' }}>R$ {cartTotal.toFixed(2)}</strong>
+                        Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens): <strong style={{ fontWeight: 'bold' }}>{formatPrice(cartTotal)}</strong>
                      </div>
 
                   </div>
@@ -130,7 +132,7 @@ export default function CartPage() {
                             <i className="fa fa-check-circle"></i> Seu pedido se qualifica para frete GRÁTIS.
                         </div>
                         <div className="order-col" style={{ marginBottom: '20px' }}>
-                            <div style={{ fontSize: '18px', lineHeight: '1.2' }}>Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens): <strong style={{ fontWeight: 'bold' }}>R$ {cartTotal.toFixed(2)}</strong></div>
+                            <div style={{ fontSize: '18px', lineHeight: '1.2' }}>Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens): <strong style={{ fontWeight: 'bold' }}>{formatPrice(cartTotal)}</strong></div>
                         </div>
                         <div style={{ marginBottom: '20px', fontSize: '12px' }}>
                              <input type="checkbox" style={{ marginRight: '5px' }} /> Este pedido contém um presente
@@ -147,7 +149,7 @@ export default function CartPage() {
                                 </div>
                                 <div>
                                     <div style={{ fontSize: '12px', color: '#007185' }}>Produto Sugerido Exemplo</div>
-                                    <div style={{ color: '#B12704', fontSize: '12px', fontWeight: 'bold' }}>R$ 199.00</div>
+                                    <div style={{ color: '#B12704', fontSize: '12px', fontWeight: 'bold' }}>{formatPrice(199.00)}</div>
                                     <button style={{ fontSize: '10px', padding: '2px 5px', border: '1px solid #ddd', background: '#FFD814', borderRadius: '10px', marginTop: '5px' }}>Adicionar ao carrinho</button>
                                 </div>
                             </div>
