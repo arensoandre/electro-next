@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Header from '@/components/Header';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -10,8 +11,13 @@ import { useCart } from '@/context/CartContext';
 import { useCurrency } from '@/context/CurrencyContext';
 
 export default function CartPage() {
-  const { cart, cartTotal, removeFromCart, updateQty } = useCart();
+  const { cart, cartTotal, total, discount, coupon, applyCoupon, removeCoupon, removeFromCart, updateQty } = useCart();
   const { formatPrice } = useCurrency();
+  const [couponCode, setCouponCode] = useState('');
+
+  const handleApplyCoupon = () => {
+    applyCoupon(couponCode);
+  };
 
   return (
     <>
@@ -19,12 +25,11 @@ export default function CartPage() {
       <Navigation />
       <Breadcrumb title="Carrinho de Compras" tree={[{ label: 'Início', url: '/' }, { label: 'Carrinho', active: true }]} />
 
-      <div className="section">
+      <div className="section" style={{ paddingTop: '10px' }}>
         <div className="container">
           <div className="row">
             <div className="col-md-12">
-              <div className="section-title">
-                <h3 className="title">Carrinho de Compras</h3>
+              <div className="section-title" style={{ marginTop: '0px' }}>
                 <p style={{ textAlign: 'right', fontSize: '12px', color: '#565959' }}>Preço</p>
                 <div style={{ borderBottom: '1px solid #ddd', marginTop: '5px' }}></div>
               </div>
@@ -131,9 +136,66 @@ export default function CartPage() {
                         <div style={{ marginBottom: '15px', color: '#007600', fontSize: '12px' }}>
                             <i className="fa fa-check-circle"></i> Seu pedido se qualifica para frete GRÁTIS.
                         </div>
-                        <div className="order-col" style={{ marginBottom: '20px' }}>
-                            <div style={{ fontSize: '18px', lineHeight: '1.2' }}>Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens): <strong style={{ fontWeight: 'bold' }}>{formatPrice(cartTotal)}</strong></div>
+                        
+                        <div className="order-col" style={{ marginBottom: '10px' }}>
+                            <div style={{ fontSize: '14px', display: 'flex', justifyContent: 'space-between' }}>
+                                <span>Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens):</span>
+                                <strong>{formatPrice(cartTotal)}</strong>
+                            </div>
                         </div>
+
+                        {discount > 0 && (
+                           <div className="order-col" style={{ marginBottom: '10px' }}>
+                               <div style={{ fontSize: '14px', display: 'flex', justifyContent: 'space-between', color: '#D10024' }}>
+                                   <span>Desconto ({coupon?.code}):</span>
+                                   <strong>- {formatPrice(discount)}</strong>
+                               </div>
+                           </div>
+                        )}
+
+                        <div className="order-col" style={{ marginBottom: '20px', paddingTop: '10px', borderTop: '1px solid #ddd' }}>
+                            <div style={{ fontSize: '18px', display: 'flex', justifyContent: 'space-between' }}>
+                                <strong>Total:</strong>
+                                <strong style={{ color: '#D10024' }}>{formatPrice(total)}</strong>
+                            </div>
+                        </div>
+
+                        {/* Coupon Section */}
+                        <div className="coupon-section" style={{ marginBottom: '20px' }}>
+                           {!coupon ? (
+                             <div style={{ display: 'flex', gap: '5px' }}>
+                               <input 
+                                 type="text" 
+                                 placeholder="Cupom de desconto" 
+                                 className="input" 
+                                 value={couponCode}
+                                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                                 style={{ fontSize: '13px', padding: '0 10px', height: '35px', flex: 1 }}
+                               />
+                               <button 
+                                 onClick={handleApplyCoupon}
+                                 className="primary-btn" 
+                                 style={{ padding: '0 15px', height: '35px', lineHeight: '35px', fontSize: '12px' }}
+                               >
+                                 Aplicar
+                               </button>
+                             </div>
+                           ) : (
+                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', padding: '10px', border: '1px dashed #D10024', borderRadius: '4px' }}>
+                               <span style={{ fontSize: '13px', color: '#D10024', fontWeight: 'bold' }}>
+                                 <i className="fa fa-tag"></i> {coupon.code}
+                               </span>
+                               <button 
+                                 onClick={removeCoupon}
+                                 style={{ border: 'none', background: 'none', color: '#666', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}
+                                 title="Remover cupom"
+                               >
+                                 &times;
+                               </button>
+                             </div>
+                           )}
+                        </div>
+
                         <div style={{ marginBottom: '20px', fontSize: '12px' }}>
                              <input type="checkbox" style={{ marginRight: '5px' }} /> Este pedido contém um presente
                         </div>

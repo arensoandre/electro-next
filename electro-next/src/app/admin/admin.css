@@ -438,9 +438,21 @@
 .form-control {
   width: 100%;
   padding: 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #ced4da; /* Borda mais visível por padrão */
+  background-color: #fff;
   border-radius: 5px;
   font-size: 14px;
+}
+
+select.form-control {
+  height: 45px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.form-control:focus {
+  border-color: #D10024;
+  outline: none;
 }
 
 .form-row {

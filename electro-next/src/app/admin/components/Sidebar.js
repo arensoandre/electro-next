@@ -32,6 +32,10 @@ export default function Sidebar({ activeTab, setActiveTab, logout, isOpen, toggl
             <i className="fa fa-users"></i>
             <span>Usuários</span>
           </div>
+          <div className={`menu-item ${activeTab === 'coupons' ? 'active' : ''}`} onClick={() => { setActiveTab('coupons'); if(window.innerWidth < 768) toggleSidebar(); }}>
+            <i className="fa fa-tags"></i>
+            <span>Cupons</span>
+          </div>
           <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => { setActiveTab('settings'); if(window.innerWidth < 768) toggleSidebar(); }}>
             <i className="fa fa-cog"></i>
             <span>Configurações</span>

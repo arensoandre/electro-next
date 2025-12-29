@@ -5,6 +5,7 @@ import { useState } from 'react';
 export default function Settings({ showToast }) {
   const [activeTab, setActiveTab] = useState('payments');
   const [activeModal, setActiveModal] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
   
   // Payment Settings State
   const [stripeConfig, setStripeConfig] = useState({ publicKey: '', secretKey: '', enabled: false });
@@ -32,10 +33,16 @@ export default function Settings({ showToast }) {
     smsApiKey: ''
   });
 
-  const handleSave = (section) => {
+  const handleSave = async (section) => {
+    setIsSaving(true);
+    // Simulating network request
+    await new Promise(resolve => setTimeout(resolve, 800));
+    
     // Here you would typically save to backend
     console.log(`Saving ${section} settings...`);
     showToast(`${section} configurações salvas com sucesso!`, 'success');
+    
+    setIsSaving(false);
     setActiveModal(null);
   };
 
@@ -58,17 +65,22 @@ export default function Settings({ showToast }) {
 
   const ConfigCard = ({ title, icon, color, description, onClick, enabled }) => (
     <div className="config-card" onClick={onClick}>
-      <div className="card-icon" style={{ backgroundColor: `${color}15`, color: color }}>
-        <i className={`fa ${icon}`}></i>
+      <div className="card-top">
+        <div className="card-icon" style={{ backgroundColor: `${color}15`, color: color }}>
+          <i className={`fa ${icon}`}></i>
+        </div>
+        <div className="card-status-badge">
+             <span className={`status-dot ${enabled ? 'active' : ''}`}></span>
+             {enabled ? 'Ativo' : 'Inativo'}
+        </div>
       </div>
       <div className="card-info">
         <h4>{title}</h4>
         <p>{description}</p>
       </div>
-      <div className="card-status">
-        <span className={`status-dot ${enabled ? 'active' : ''}`}></span>
-        {enabled ? 'Ativo' : 'Inativo'}
-      </div>
+      <button className="btn-config" style={{ color: color, borderColor: `${color}30` }}>
+        Configurar <i className="fa fa-arrow-right"></i>
+      </button>
     </div>
   );
 
@@ -215,7 +227,9 @@ export default function Settings({ showToast }) {
                     <label>Chave Secreta (Secret Key)</label>
                     <input type="password" className="form-control" value={stripeConfig.secretKey} onChange={e => setStripeConfig({...stripeConfig, secretKey: e.target.value})} placeholder="sk_test_..." />
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Stripe')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Stripe')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -237,7 +251,9 @@ export default function Settings({ showToast }) {
                     <label>Access Token</label>
                     <input type="password" className="form-control" value={mpConfig.accessToken} onChange={e => setMpConfig({...mpConfig, accessToken: e.target.value})} />
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Mercado Pago')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Mercado Pago')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -259,7 +275,9 @@ export default function Settings({ showToast }) {
                     <label>Token de Acesso</label>
                     <input type="password" className="form-control" value={pagseguroConfig.token} onChange={e => setPagseguroConfig({...pagseguroConfig, token: e.target.value})} />
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('PagSeguro')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('PagSeguro')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -283,7 +301,9 @@ export default function Settings({ showToast }) {
                       </label>
                     </div>
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Correios')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Correios')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -295,7 +315,9 @@ export default function Settings({ showToast }) {
                     <input type="number" className="form-control" value={shippingConfig.freeShippingThreshold} onChange={e => setShippingConfig({...shippingConfig, freeShippingThreshold: e.target.value})} placeholder="0.00" />
                     <small className="form-text text-muted">Deixe em branco para desativar o frete grátis.</small>
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Frete Grátis')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Frete Grátis')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -342,7 +364,9 @@ export default function Settings({ showToast }) {
                     </button>
                   </div>
                   <div className="divider"></div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Transportadoras')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('Transportadoras')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -367,7 +391,9 @@ export default function Settings({ showToast }) {
                     <label>Senha</label>
                     <input type="password" className="form-control" value={notificationConfig.smtpPass} onChange={e => setNotificationConfig({...notificationConfig, smtpPass: e.target.value})} />
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('SMTP')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('SMTP')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
 
@@ -386,7 +412,9 @@ export default function Settings({ showToast }) {
                     <label>API Key / Token</label>
                     <input type="password" className="form-control" value={notificationConfig.smsApiKey} onChange={e => setNotificationConfig({...notificationConfig, smsApiKey: e.target.value})} />
                   </div>
-                  <button className="btn btn-primary btn-block" onClick={() => handleSave('SMS')}>Salvar Alterações</button>
+                  <button className="btn btn-primary btn-block" onClick={() => handleSave('SMS')} disabled={isSaving}>
+                    {isSaving ? <><i className="fa fa-spinner fa-spin"></i> Salvando...</> : 'Salvar Alterações'}
+                  </button>
                 </>
               )}
             </div>
@@ -660,6 +688,106 @@ export default function Settings({ showToast }) {
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Toggle Switch */
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 50px;
+          height: 26px;
+        }
+
+        .switch input { 
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #ccc;
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 18px;
+          width: 18px;
+          left: 4px;
+          bottom: 4px;
+          background-color: white;
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        input:checked + .slider {
+          background-color: #D10024;
+        }
+
+        input:focus + .slider {
+          box-shadow: 0 0 1px #D10024;
+        }
+
+        input:checked + .slider:before {
+          -webkit-transform: translateX(24px);
+          -ms-transform: translateX(24px);
+          transform: translateX(24px);
+        }
+
+        .slider.round {
+          border-radius: 34px;
+        }
+
+        .slider.round:before {
+          border-radius: 50%;
+        }
+
+        /* New Card Styles */
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .card-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .btn-config {
+            margin-top: auto;
+            background: none;
+            border: 1px solid;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-config:hover {
+            background: #f8f9fa;
+        }
       `}</style>
     </div>
   );

@@ -19,20 +19,16 @@ function StoreContent() {
   const [selectedCategories, setSelectedCategories] = useState([]);
 
   // All available categories
-  const allCategories = ['Notebooks', 'Smartphones', 'Câmeras', 'Acessórios', 'Tablets'];
+  const allCategories = [...new Set(products.map(p => p.category))];
 
   // Sync state with URL
   useEffect(() => {
+    console.log('URL Category:', urlCategory);
     if (urlCategory) {
       setSelectedCategories([urlCategory]);
     } else {
-        // If no category in URL and no search, reset (e.g. clicking "Loja" in breadcrumb)
-        // If there is a search, we might want to keep categories cleared or not.
-        // For now, if URL has no category, we assume "All Categories" unless user manually selects later.
-        // But since this effect runs on mount/update of urlCategory, it's safe to reset.
-        if (!search) {
-             setSelectedCategories([]); 
-        }
+        // If no category in URL, reset to show all products
+        setSelectedCategories([]); 
     }
   }, [urlCategory, search]);
 
@@ -48,10 +44,14 @@ function StoreContent() {
 
   // Filter products
   const filteredProducts = products.filter(product => {
+    let matchesSearch = true;
+    let matchesCategory = true;
+    let matchesPrice = true;
+
     // 1. Filter by Search
     if (search) {
        const lowerSearch = search.toLowerCase();
-       return (
+       matchesSearch = (
          product.name.toLowerCase().includes(lowerSearch) ||
          product.category.toLowerCase().includes(lowerSearch) ||
          (product.description && product.description.toLowerCase().includes(lowerSearch))
@@ -60,13 +60,13 @@ function StoreContent() {
 
     // 2. Filter by Selected Categories
     if (selectedCategories.length > 0) {
-      return selectedCategories.includes(product.category);
+      matchesCategory = selectedCategories.includes(product.category);
     }
 
     // 3. Price Filter
-    if (product.price < priceRange.min || product.price > priceRange.max) return false;
+    matchesPrice = product.price >= priceRange.min && product.price <= priceRange.max;
 
-    return true;
+    return matchesSearch && matchesCategory && matchesPrice;
   });
 
   const handlePriceChange = (e, type) => {

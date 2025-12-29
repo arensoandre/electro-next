@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from './ToastContext';
+import { useAuth } from './AuthContext';
 
 const CartContext = createContext();
 
@@ -10,23 +11,74 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [compare, setCompare] = useState([]);
+  const [coupon, setCoupon] = useState(null);
+  const [discount, setDiscount] = useState(0);
   const router = useRouter();
   const { showToast } = useToast();
+  const { user, orders } = useAuth();
 
   // Load cart from localStorage on mount
   useEffect(() => {
     const savedCart = localStorage.getItem('electro-cart');
     const savedWishlist = localStorage.getItem('electro-wishlist');
     const savedCompare = localStorage.getItem('electro-compare');
+    const savedCoupon = localStorage.getItem('electro-cart-coupon');
+    
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
     if (savedCompare) setCompare(JSON.parse(savedCompare));
+    if (savedCoupon) {
+      const parsedCoupon = JSON.parse(savedCoupon);
+      // Re-validate coupon on load could be good, but for now just load it
+      setCoupon(parsedCoupon);
+    }
   }, []);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
     localStorage.setItem('electro-cart', JSON.stringify(cart));
   }, [cart]);
+
+  // Save coupon to localStorage
+  useEffect(() => {
+    if (coupon) {
+      localStorage.setItem('electro-cart-coupon', JSON.stringify(coupon));
+    } else {
+      localStorage.removeItem('electro-cart-coupon');
+    }
+  }, [coupon]);
+
+  // Recalculate discount whenever cart or coupon changes
+  useEffect(() => {
+    if (!coupon) {
+      setDiscount(0);
+      return;
+    }
+
+    const subTotal = cart.reduce((total, item) => total + (item.price * item.qty), 0);
+    
+    // Validate minimum purchase
+    if (coupon.minPurchase && subTotal < parseFloat(coupon.minPurchase)) {
+      setCoupon(null);
+      setDiscount(0);
+      showToast(`Cupom removido: Valor mínimo de R$ ${coupon.minPurchase} não atingido`, 'warning');
+      return;
+    }
+
+    let discountValue = 0;
+    if (coupon.type === 'percentage') {
+      discountValue = subTotal * (parseFloat(coupon.value) / 100);
+    } else {
+      discountValue = parseFloat(coupon.value);
+    }
+
+    // Ensure discount doesn't exceed total
+    if (discountValue > subTotal) discountValue = subTotal;
+    
+    setDiscount(discountValue);
+
+  }, [cart, coupon, showToast]);
+
 
   // Save wishlist to localStorage whenever it changes
   useEffect(() => {
@@ -37,6 +89,66 @@ export function CartProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('electro-compare', JSON.stringify(compare));
   }, [compare]);
+
+  const applyCoupon = (code) => {
+    if (!code) {
+      showToast('Digite um código de cupom', 'error');
+      return false;
+    }
+
+    const savedCoupons = localStorage.getItem('electro-admin-coupons');
+    const coupons = savedCoupons ? JSON.parse(savedCoupons) : [];
+    
+    const foundCoupon = coupons.find(c => c.code === code && c.status === 'active');
+    
+    if (!foundCoupon) {
+      showToast('Cupom inválido ou expirado', 'error');
+      return false;
+    }
+
+    // Check expiry date
+    if (foundCoupon.expiryDate && new Date(foundCoupon.expiryDate) < new Date()) {
+      showToast('Este cupom expirou', 'error');
+      return false;
+    }
+
+    // Check usage limit (global)
+    if (foundCoupon.usageLimit && foundCoupon.usedCount >= foundCoupon.usageLimit) {
+      showToast('Este cupom atingiu o limite de uso', 'error');
+      return false;
+    }
+
+    // Check one per user
+    if (foundCoupon.onePerUser) {
+      if (!user) {
+        showToast('Faça login para usar este cupom', 'warning');
+        return false;
+      }
+      // Check if user has used this coupon in previous orders
+      const userUsed = orders.some(order => order.couponCode === code);
+      if (userUsed) {
+        showToast('Você já utilizou este cupom', 'error');
+        return false;
+      }
+    }
+
+    // Check minimum purchase
+    const subTotal = cart.reduce((total, item) => total + (item.price * item.qty), 0);
+    if (foundCoupon.minPurchase && subTotal < parseFloat(foundCoupon.minPurchase)) {
+      showToast(`Valor mínimo para este cupom: R$ ${foundCoupon.minPurchase}`, 'error');
+      return false;
+    }
+
+    setCoupon(foundCoupon);
+    showToast('Cupom aplicado com sucesso!', 'success');
+    return true;
+  };
+
+  const removeCoupon = () => {
+    setCoupon(null);
+    setDiscount(0);
+    showToast('Cupom removido', 'info');
+  };
 
   const addToCart = (product, qty = 1) => {
     setCart(prevCart => {
@@ -69,6 +181,8 @@ export function CartProvider({ children }) {
 
   const clearCart = () => {
     setCart([]);
+    setCoupon(null);
+    setDiscount(0);
   };
   
   const addToWishlist = (product) => {
@@ -119,6 +233,7 @@ export function CartProvider({ children }) {
   };
 
   const cartTotal = cart.reduce((total, item) => total + (item.price * item.qty), 0);
+  const total = cartTotal - discount;
   const cartCount = cart.reduce((count, item) => count + item.qty, 0);
   const wishlistCount = wishlist.length;
   const compareCount = compare.length;
@@ -130,6 +245,11 @@ export function CartProvider({ children }) {
         removeFromCart, 
         updateQty, 
         cartTotal, 
+        total,
+        discount,
+        coupon,
+        applyCoupon,
+        removeCoupon,
         cartCount,
         wishlist,
         addToWishlist,

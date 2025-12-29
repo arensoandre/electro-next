@@ -1,18 +1,20 @@
+'use client';
+
 import Link from 'next/link';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useRouter } from 'next/navigation';
+import SearchBar from './SearchBar';
 
 export default function Header() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const dropdownRef = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
   const { cart, removeFromCart, cartTotal, cartCount, wishlistCount, compareCount } = useCart();
   const { user, logout } = useAuth();
-  const { currency, changeCurrency, availableCurrencies } = useCurrency();
+  const { currency, changeCurrency, availableCurrencies, formatPrice } = useCurrency();
   const router = useRouter();
 
   // Close dropdown when clicking outside
@@ -31,13 +33,6 @@ export default function Header() {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isCartOpen]);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchTerm.trim()) {
-      router.push(`/store?search=${encodeURIComponent(searchTerm)}`);
-    }
-  };
 
   const handleLogout = (e) => {
     e.preventDefault();
@@ -106,21 +101,9 @@ export default function Header() {
 
             {/* SEARCH BAR */}
             <div className="col-md-5">
-              <div className="header-search">
-                <form onSubmit={handleSearch}>
-                  <select className="input-select">
-                    <option value="0">Todas as Categorias</option>
-                    <option value="1">Categoria 01</option>
-                    <option value="1">Categoria 02</option>
-                  </select>
-                  <input 
-                    className="input" 
-                    placeholder="Busque aqui" 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  /><button className="search-btn" type="submit">Buscar</button>
-                </form>
-              </div>
+              <Suspense fallback={<div className="header-search"><input className="input" placeholder="Carregando..." disabled /></div>}>
+                <SearchBar />
+              </Suspense>
             </div>
             {/* /SEARCH BAR */}
 
@@ -168,7 +151,7 @@ export default function Header() {
                             </div>
                             <div className="product-body">
                               <h3 className="product-name"><Link href={`/product/${item.id}`}>{item.name}</Link></h3>
-                              <h4 className="product-price"><span className="qty">{item.qty}x</span>{currency.symbol}{(item.price * currency.rate).toFixed(2)}</h4>
+                              <h4 className="product-price"><span className="qty">{item.qty}x</span>{formatPrice(item.price)}</h4>
                             </div>
                             <button className="delete" onClick={() => removeFromCart(item.id)}><i className="fa fa-close"></i></button>
                           </div>
@@ -177,7 +160,7 @@ export default function Header() {
                     </div>
                     <div className="cart-summary">
                       <small>{cartCount} Item(ns) selecionado(s)</small>
-                      <h5>SUBTOTAL: {currency.symbol}{(cartTotal * currency.rate).toFixed(2)}</h5>
+                      <h5>SUBTOTAL: {formatPrice(cartTotal)}</h5>
                     </div>
                     <div className="cart-btns">
                       <Link href="/cart" onClick={() => setIsCartOpen(false)}>Ver Carrinho</Link>

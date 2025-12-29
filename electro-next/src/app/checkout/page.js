@@ -12,11 +12,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Checkout() {
-  const { cart, cartTotal, clearCart, removeFromCart, updateQty } = useCart();
+  const { cart, cartTotal, total, discount, coupon, applyCoupon, removeCoupon, clearCart, removeFromCart, updateQty } = useCart();
   const { addOrder } = useAuth();
   const router = useRouter();
   const { formatPrice } = useCurrency();
 
+  const [couponCode, setCouponCode] = useState('');
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     firstName: '',
@@ -79,7 +80,10 @@ export default function Checkout() {
       // Create Order
       const itemsString = cart.map(item => item.name).join(', ');
       addOrder({
-        total: cartTotal,
+        total: total,
+        subTotal: cartTotal,
+        discount: discount,
+        couponCode: coupon ? coupon.code : null,
         items: itemsString.length > 30 ? itemsString.substring(0, 30) + '...' : itemsString,
         status: 'Em Trânsito' // Start as "Em Trânsito" for demo purposes
       });
@@ -254,101 +258,138 @@ export default function Checkout() {
 
             {/* Order Details */}
             <div className="col-md-5 order-details">
-              <div className="section-title text-center">
-                <h3 className="title">Seu Pedido</h3>
-              </div>
-              <div className="order-summary">
-                <div className="order-col">
-                  <div><strong>PRODUTO</strong></div>
-                  <div><strong>TOTAL</strong></div>
+              {/* Using cart-summary style here to match Cart page */}
+              <div className="cart-summary" style={{ backgroundColor: '#f3f3f3', padding: '20px', border: '1px solid #ddd', borderRadius: '4px' }}>
+                <div style={{ marginBottom: '15px', color: '#007600', fontSize: '12px' }}>
+                    <i className="fa fa-check-circle"></i> Seu pedido se qualifica para frete GRÁTIS.
                 </div>
-                <div className="order-products">
-                  {cart.map((item) => (
-                    <div className="order-col" key={item.id}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <button 
-                          onClick={() => removeFromCart(item.id)}
-                          style={{ border: 'none', background: 'transparent', color: '#D10024', cursor: 'pointer', padding: 0 }}
-                          title="Remover item"
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                        <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #E4E7ED', borderRadius: '4px', background: '#fff' }}>
-                          <button 
-                            onClick={() => updateQty(item.id, item.qty - 1)}
-                            style={{ border: 'none', background: 'transparent', padding: '2px 8px', cursor: 'pointer', color: '#D10024', fontWeight: 'bold' }}
-                            disabled={item.qty <= 1}
-                          >
-                            -
-                          </button>
-                          <span style={{ padding: '0 5px', fontSize: '12px', minWidth: '20px', textAlign: 'center' }}>{item.qty}</span>
-                          <button 
-                            onClick={() => updateQty(item.id, item.qty + 1)}
-                            style={{ border: 'none', background: 'transparent', padding: '2px 8px', cursor: 'pointer', color: '#D10024', fontWeight: 'bold' }}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <span style={{ fontSize: '12px' }}>{item.name}</span>
-                      </div>
-                      <div>{formatPrice(item.price * item.qty)}</div>
+                
+                <div className="order-col" style={{ marginBottom: '10px' }}>
+                   <div style={{ fontSize: '14px', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Subtotal ({cart.reduce((a, c) => a + c.qty, 0)} itens):</span>
+                      <strong>{formatPrice(cartTotal)}</strong>
+                   </div>
+                </div>
+
+                {discount > 0 && (
+                   <div className="order-col" style={{ marginBottom: '10px' }}>
+                       <div style={{ fontSize: '14px', display: 'flex', justifyContent: 'space-between', color: '#D10024' }}>
+                           <span>Desconto ({coupon?.code}):</span>
+                           <strong>- {formatPrice(discount)}</strong>
+                       </div>
+                   </div>
+                )}
+
+                <div className="order-col" style={{ marginBottom: '20px', paddingTop: '10px', borderTop: '1px solid #ddd' }}>
+                    <div style={{ fontSize: '18px', display: 'flex', justifyContent: 'space-between' }}>
+                        <strong>Total:</strong>
+                        <strong style={{ color: '#D10024' }}>{formatPrice(total)}</strong>
                     </div>
-                  ))}
-                  {cart.length === 0 && (
-                     <div className="order-col">
-                        <div>Seu carrinho está vazio</div>
+                </div>
+
+                {/* Coupon Section */}
+                <div className="coupon-section" style={{ marginBottom: '20px' }}>
+                   {!coupon ? (
+                     <div style={{ display: 'flex', gap: '5px' }}>
+                       <input 
+                         type="text" 
+                         placeholder="Cupom de desconto" 
+                         className="input" 
+                         value={couponCode}
+                         onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                         style={{ fontSize: '13px', padding: '0 10px', height: '35px', flex: 1 }}
+                       />
+                       <button 
+                         onClick={() => applyCoupon(couponCode)}
+                         className="primary-btn" 
+                         style={{ padding: '0 15px', height: '35px', lineHeight: '35px', fontSize: '12px' }}
+                       >
+                         Aplicar
+                       </button>
                      </div>
-                  )}
+                   ) : (
+                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', padding: '10px', border: '1px dashed #D10024', borderRadius: '4px' }}>
+                       <span style={{ fontSize: '13px', color: '#D10024', fontWeight: 'bold' }}>
+                         <i className="fa fa-tag"></i> {coupon.code}
+                       </span>
+                       <button 
+                         onClick={removeCoupon}
+                         style={{ border: 'none', background: 'none', color: '#666', fontSize: '18px', cursor: 'pointer', lineHeight: 1 }}
+                         title="Remover cupom"
+                       >
+                         &times;
+                       </button>
+                     </div>
+                   )}
                 </div>
-                <div className="order-col">
-                  <div>Frete</div>
-                  <div><strong>GRÁTIS</strong></div>
+
+                <div style={{ marginBottom: '20px', fontSize: '12px' }}>
+                     <input type="checkbox" style={{ marginRight: '5px' }} /> Este pedido contém um presente
                 </div>
-                <div className="order-col">
-                  <div><strong>TOTAL</strong></div>
-                  <div><strong className="order-total">{formatPrice(cartTotal)}</strong></div>
+                
+                {/* Payment Methods */}
+                <div className="payment-method" style={{ marginBottom: '20px', borderTop: '1px solid #ddd', paddingTop: '15px' }}>
+                    <div className="input-radio">
+                      <input type="radio" name="payment" id="payment-1" />
+                      <label htmlFor="payment-1">
+                        <span></span>
+                        Transferência Bancária Direta
+                      </label>
+                      <div className="caption">
+                        <p>Faça seu pagamento diretamente em nossa conta bancária. Por favor, use o ID do seu pedido como referência do pagamento.</p>
+                      </div>
+                    </div>
+                    <div className="input-radio">
+                      <input type="radio" name="payment" id="payment-2" />
+                      <label htmlFor="payment-2">
+                        <span></span>
+                        Pagamento em Cheque
+                      </label>
+                      <div className="caption">
+                        <p>Por favor, envie seu cheque para nosso endereço.</p>
+                      </div>
+                    </div>
+                    <div className="input-radio">
+                      <input type="radio" name="payment" id="payment-3" />
+                      <label htmlFor="payment-3">
+                        <span></span>
+                        Sistema Paypal
+                      </label>
+                      <div className="caption">
+                        <p>Pague via PayPal; você pode pagar com seu cartão de crédito se não tiver uma conta no PayPal.</p>
+                      </div>
+                    </div>
                 </div>
+
+                <div className="input-checkbox" style={{ marginBottom: '20px' }}>
+                    <input type="checkbox" id="terms" name="terms" checked={formData.terms} onChange={handleInputChange} />
+                    <label htmlFor="terms">
+                      <span></span>
+                      Li e aceito os <a href="#">termos e condições</a>
+                    </label>
+                </div>
+
+                <button onClick={handlePlaceOrder} className="primary-btn order-submit" style={{ width: '100%', display: 'block', borderRadius: '8px', fontSize: '14px', textTransform: 'none' }}>
+                    Fazer Pedido
+                </button>
+                
+                <div style={{ marginTop: '20px', padding: '15px', border: '1px solid #ddd', backgroundColor: '#FFF', borderRadius: '4px' }}>
+                    <h5 style={{ fontSize: '14px', fontWeight: 'bold' }}>Itens do Pedido</h5>
+                    <div className="order-products" style={{ marginTop: '10px', maxHeight: '200px', overflowY: 'auto' }}>
+                        {cart.map((item) => (
+                            <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', borderBottom: '1px solid #eee', paddingBottom: '10px' }}>
+                                <div>
+                                    <span style={{ fontSize: '12px' }}>{item.qty}x {item.name}</span>
+                                </div>
+                                <div style={{ fontSize: '12px', fontWeight: 'bold' }}>
+                                    {formatPrice(item.price * item.qty)}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
               </div>
-              <div className="payment-method">
-                <div className="input-radio">
-                  <input type="radio" name="payment" id="payment-1" />
-                  <label htmlFor="payment-1">
-                    <span></span>
-                    Transferência Bancária Direta
-                  </label>
-                  <div className="caption">
-                    <p>Faça seu pagamento diretamente em nossa conta bancária. Por favor, use o ID do seu pedido como referência do pagamento. Seu pedido não será enviado até que os fundos tenham sido compensados em nossa conta.</p>
-                  </div>
-                </div>
-                <div className="input-radio">
-                  <input type="radio" name="payment" id="payment-2" />
-                  <label htmlFor="payment-2">
-                    <span></span>
-                    Pagamento em Cheque
-                  </label>
-                  <div className="caption">
-                    <p>Por favor, envie seu cheque para Nome da Loja, Rua da Loja, Cidade da Loja, Estado da Loja, CEP da Loja.</p>
-                  </div>
-                </div>
-                <div className="input-radio">
-                  <input type="radio" name="payment" id="payment-3" />
-                  <label htmlFor="payment-3">
-                    <span></span>
-                    Sistema Paypal
-                  </label>
-                  <div className="caption">
-                    <p>Pague via PayPal; você pode pagar com seu cartão de crédito se não tiver uma conta no PayPal.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="input-checkbox">
-                <input type="checkbox" id="terms" name="terms" checked={formData.terms} onChange={handleInputChange} />
-                <label htmlFor="terms">
-                  <span></span>
-                  Li e aceito os <a href="#">termos e condições</a>
-                </label>
-              </div>
-              <button onClick={handlePlaceOrder} className="primary-btn order-submit">Fazer Pedido</button>
             </div>
             {/* /Order Details */}
           </div>

@@ -16,12 +16,14 @@ export function AdminProvider({ children }) {
   const [adminProducts, setAdminProducts] = useState([]);
   const [adminOrders, setAdminOrders] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
+  const [adminCoupons, setAdminCoupons] = useState([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const savedProducts = localStorage.getItem('electro-admin-products');
     const savedOrders = localStorage.getItem('electro-admin-orders');
     const savedUsers = localStorage.getItem('electro-admin-users');
+    const savedCoupons = localStorage.getItem('electro-admin-coupons');
     const savedAuth = localStorage.getItem('electro-admin-auth');
     
     if (savedProducts) setAdminProducts(JSON.parse(savedProducts));
@@ -32,6 +34,8 @@ export function AdminProvider({ children }) {
     
     if (savedUsers) setAdminUsers(JSON.parse(savedUsers));
     
+    if (savedCoupons) setAdminCoupons(JSON.parse(savedCoupons));
+
     if (savedAuth) setIsAuthenticated(JSON.parse(savedAuth));
   }, []);
 
@@ -46,6 +50,10 @@ export function AdminProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('electro-admin-users', JSON.stringify(adminUsers));
   }, [adminUsers]);
+
+  useEffect(() => {
+    localStorage.setItem('electro-admin-coupons', JSON.stringify(adminCoupons));
+  }, [adminCoupons]);
 
   useEffect(() => {
     localStorage.setItem('electro-admin-auth', JSON.stringify(isAuthenticated));
@@ -127,10 +135,37 @@ export function AdminProvider({ children }) {
     showToast(`Status do usuário atualizado para: ${status}`, 'success');
   };
 
+  const addCoupon = (coupon) => {
+    const newCoupon = {
+      ...coupon,
+      id: Date.now().toString(),
+      createdAt: new Date().toISOString(),
+      usedCount: 0
+    };
+    setAdminCoupons(prev => [...prev, newCoupon]);
+    showToast('Cupom criado com sucesso!', 'success');
+    return newCoupon;
+  };
+
+  const updateCoupon = (id, updates) => {
+    setAdminCoupons(prev =>
+      prev.map(c =>
+        c.id === id ? { ...c, ...updates } : c
+      )
+    );
+    showToast('Cupom atualizado com sucesso!', 'success');
+  };
+
+  const deleteCoupon = (id) => {
+    setAdminCoupons(prev => prev.filter(c => c.id !== id));
+    showToast('Cupom excluído com sucesso!', 'success');
+  };
+
   const stats = {
     totalProducts: adminProducts.length,
     totalOrders: adminOrders.length,
     totalUsers: adminUsers.length,
+    totalCoupons: adminCoupons.length,
     totalRevenue: adminOrders.reduce((sum, order) => sum + (order.total || 0), 0),
     pendingOrders: adminOrders.filter(o => o.status === 'Pendente').length,
     completedOrders: adminOrders.filter(o => o.status === 'Concluído').length
@@ -151,6 +186,10 @@ export function AdminProvider({ children }) {
       adminUsers,
       addUser,
       updateUserStatus,
+      adminCoupons,
+      addCoupon,
+      updateCoupon,
+      deleteCoupon,
       stats
     }}>
       {children}
