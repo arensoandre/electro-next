@@ -30,7 +30,7 @@ export default function RegisterPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (formData.password !== formData.confirmPassword) {
@@ -39,13 +39,13 @@ export default function RegisterPage() {
     }
 
     if (formData.firstName && formData.email && formData.password) {
-      register({
+      await register({
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email
+        email: formData.email,
+        password: formData.password
       });
-      alert('Cadastro realizado com sucesso! (Simulação)');
-      router.push('/my-account');
+      // O redirecionamento agora é feito no AuthContext após login com sucesso
     } else {
       alert('Por favor, preencha todos os campos obrigatórios.');
     }

@@ -6,6 +6,7 @@ import "../styles/nouislider.min.css";
 import "../styles/font-awesome.min.css";
 import "../styles/style.css";
 import { CartProvider } from "@/context/CartContext";
+import { NextAuthProvider } from "@/context/NextAuthProvider";
 import { AuthProvider } from "@/context/AuthContext";
 import { ReviewsProvider } from "@/context/ReviewsContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -26,7 +27,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
       <body className={montserrat.className} suppressHydrationWarning={true}>
-        <AuthProvider>
+        <NextAuthProvider>
+          <AuthProvider>
           <ToastProvider>
             <CartProvider>
               <ReviewsProvider>
@@ -39,6 +41,7 @@ export default function RootLayout({ children }) {
             </CartProvider>
           </ToastProvider>
         </AuthProvider>
+        </NextAuthProvider>
       </body>
     </html>
   );

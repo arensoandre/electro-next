@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAdmin } from '@/context/AdminContext';
@@ -11,9 +11,14 @@ export default function AdminPage() {
   const { isAuthenticated, login } = useAdmin();
   const router = useRouter();
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/admin/dashboard');
+    }
+  }, [isAuthenticated, router]);
+
   if (isAuthenticated) {
-    router.push('/admin/dashboard');
-    return null;
+    return null; // Prevent rendering login form if already authenticated
   }
 
   const handleSubmit = (e) => {

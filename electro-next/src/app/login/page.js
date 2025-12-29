@@ -26,20 +26,15 @@ export default function LoginPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Simulate login
+    
     if (formData.email && formData.password) {
-      // Create a mock user object based on email
-      const mockUser = {
+      await login({
         email: formData.email,
-        firstName: formData.email.split('@')[0], // Use part of email as name
-        lastName: ''
-      };
-      
-      login(mockUser);
-      alert('Login realizado com sucesso! (Simulação)');
-      router.push('/my-account');
+        password: formData.password
+      });
+      // Redirect handled in AuthContext
     } else {
       alert('Por favor, preencha todos os campos.');
     }
